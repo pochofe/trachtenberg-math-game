@@ -88,7 +88,7 @@
     const stepByIndex = {};
     sol.steps.forEach((s) => { stepByIndex[s.index] = s; });
     const cur = opts.step;
-    let h = '<div class="board" style="--cols:' + cols + '">';
+    let h = '<div class="board' + (opts.steady ? ' steady' : '') + '" style="--cols:' + cols + '">';
     // carries row: carry produced by step at index i moves to column i-1
     h += '<div class="rowlbl">carry</div>';
     for (let i = 0; i < cols; i++) {
@@ -378,14 +378,14 @@
   function renderPractice(m) {
     const level = levelByM(m);
     let round = 0, firstTry = 0, streak = 0, sessionPoints = 0;
-    let sol, k, misses, hintLevel, prevNum = null, locked = false;
+    let sol, k, misses, hintLevel, prevNum = null, locked = false, buffer = '';
     const results = [];
 
     function newRound() {
       const n = randomNumber(level, prevNum);
       prevNum = n;
       sol = T.solve(n, m);
-      k = 0; misses = 0; hintLevel = 0; locked = false;
+      k = 0; misses = 0; hintLevel = 0; locked = false; buffer = '';
       draw();
     }
 
@@ -395,15 +395,18 @@
       const s = steps[k];
       const shown = new Set();
       const carries = {};
-      for (let j = 0; j < k; j++) { shown.add(steps[j].index); if (steps[j].carryOut > 0) carries[steps[j].index] = 'used'; }
       const roundDone = k >= steps.length;
+      for (let j = 0; j < k; j++) {
+        shown.add(steps[j].index);
+        if (steps[j].carryOut > 0) carries[steps[j].index] = (!roundDone && j === k - 1) ? 'show' : 'used';
+      }
       if (roundDone) steps.forEach((st) => shown.add(st.index));
       let fb = opts.feedback || defaultHintText(s, roundDone);
       app.innerHTML = '<section class="screen">' +
         '<div class="progress-line"><a class="back" href="#/level/' + m + '">‹ Level ' + (levelIndex(m) + 1) + '</a><span>✏️ Practice · × ' + m + '</span></div>' +
         '<div class="progress-line"><span>Problem ' + (round + 1) + ' of ' + PRACTICE_ROUNDS + '</span><span class="pill streak' + (streak >= 3 ? ' hot' : '') + '">🔥 ' + streak + '</span></div>' +
         '<div class="problem-title"><h2>' + sol.number + ' × ' + m + '</h2><div class="sub">' + (roundDone ? 'Solved!' : 'Step ' + (k + 1) + ' of ' + steps.length + ' · fill the answer from the right') + '</div></div>' +
-        '<div class="board-wrap">' + boardHtml(sol, { showPad: true, step: roundDone ? null : s, answerShown: shown, activeStep: roundDone ? null : s, wrong: opts.wrong, carries }) + '</div>' +
+        '<div class="board-wrap">' + boardHtml(sol, { showPad: true, steady: k > 0 || !!opts.wrong || !!opts.feedback, step: roundDone ? null : s, answerShown: shown, activeStep: roundDone ? null : s, wrong: opts.wrong, carries }) + '</div>' +
         '<div class="dir" style="visibility:hidden">·</div>' +
         '<div class="feedback ' + (opts.fbClass || '') + '" id="fb">' + fb + '</div>' +
         (roundDone ? '<div class="controls"><button class="btn btn-primary" id="cont">' + (round + 1 < PRACTICE_ROUNDS ? 'Next problem ›' : 'See results ›') + '</button></div>'
@@ -419,7 +422,7 @@
 
     function defaultHintText(s, done) {
       if (done) return '🎉 ' + sol.number + ' × ' + m + ' = <b>' + sol.answer + '</b>';
-      if (s.front) return 'Last step: work under the <b>0 in front</b>. ' + esc(T.RULES[m].front) + (s.written.length > 1 ? ' This step gives <b>two digits</b>: tap the <b>right</b> one first, then the left one.' : '');
+      if (s.front) return 'Last step: work under the <b>0 in front</b>. ' + esc(T.RULES[m].front) + (s.carryIn ? ' Plus the carry of <b>' + s.carryIn + '</b>.' : '') + (s.written.length > 1 ? ' This step gives <b>two digits</b>: tap both digits in order (for example, 1 then 0 for 10).' : '');
       if (s.last) return 'Start with the <b>last digit</b> (' + s.digit + '). ' + esc(T.RULES[m].rule);
       return 'Now under the digit <b>' + s.digit + '</b>. Its neighbor is <b>' + s.neighbor + '</b>.' + (s.carryIn ? ' Don\'t forget the carry of <b>' + s.carryIn + '</b>.' : '');
     }
@@ -449,7 +452,9 @@
           state.points += 15; sessionPoints += 15; save();
           draw({ fbClass: 'good', feedback: '🎉 Correct! ' + sol.number + ' × ' + m + ' = <b>' + sol.answer + '</b>' + (skippedFront ? ' (The 0 in front gave 0, so no extra digit.)' : '') + ' +15' });
         } else {
-          draw({ fbClass: 'good', feedback: '✅ Yes! +' + gained + (streak >= 3 ? ' · 🔥 streak ' + streak : '') });
+          const nextS = sol.steps[k];
+          const twoNote = nextS && nextS.front && nextS.written.length > 1 ? '<br>Last step under the <b>0 in front</b>: tap both digits in order (for example, 1 then 0 for 10).' : '';
+          draw({ fbClass: 'good', feedback: '✅ Yes! +' + gained + (streak >= 3 ? ' · 🔥 streak ' + streak : '') + twoNote });
         }
       } else {
         misses++;
@@ -494,7 +499,6 @@
       const hb = document.getElementById('hint'); if (hb) hb.addEventListener('click', hint);
       const eb = document.getElementById('erase'); if (eb) eb.addEventListener('click', () => { buffer = ''; updateActive(); });
     }
-    let buffer = '';
     function press(d) {
       const s = sol.steps[k];
       const need = (s.front ? s.written.length : 1);
@@ -507,7 +511,7 @@
     }
     function updateActive() {
       const cell = app.querySelector('.acell.active, .acell.wrong');
-      if (cell) cell.textContent = buffer || '?';
+      if (cell) cell.innerHTML = buffer ? '<small class="two">' + esc(buffer) + '·</small>' : '?';
     }
 
     function finish() {
@@ -537,6 +541,7 @@
     newRound();
     keyHandler((e) => {
       if (/^[0-9]$/.test(e.key) && k < sol.steps.length) press(e.key);
+      if (e.key === 'Backspace' && buffer) { buffer = ''; updateActive(); }
       if (e.key === 'Enter') { const c = document.getElementById('cont'); if (c) c.click(); }
       if (e.key.toLowerCase() === 'h' && k < sol.steps.length) hint();
     });

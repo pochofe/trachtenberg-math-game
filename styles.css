@@ -164,19 +164,21 @@ h1,h2,h3{font-family:var(--font-d); margin:0; line-height:1.1}
 .carry-cell{height:30px; min-width:30px; display:grid; place-items:center; font-family:var(--font-d); font-weight:800; font-size:20px; color:#fff; border-radius:10px;
   background:var(--orange); opacity:0; transform:scale(.4) translateY(8px); transition:opacity .45s, transform .45s cubic-bezier(.2,1.4,.4,1)}
 .carry-cell.show{opacity:1; transform:none}
-.carry-cell.used{background:#FFD9BF; color:#9A4A12}
+.carry-cell.used{opacity:1; transform:none; background:#FFD9BF; color:#9A4A12}
 .dcell{width:var(--cell); height:var(--cell); display:grid; place-items:center; position:relative; font-family:var(--font-d); font-weight:800;
   font-size:calc(var(--cell)*.6); border-radius:16px; background:#F4F2FF; color:var(--ink); transition:background .45s, color .45s, transform .45s, box-shadow .45s}
 .dcell.pad{background:transparent; border:3px dashed #C9C3F0; color:#8C86BE}
 .dcell.pad.appear{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}
 .dcell.cur{background:var(--violet); color:#fff; transform:translateY(-3px) scale(1.06); box-shadow:0 8px 0 var(--violet-d)}
+.dcell.pad.cur{border-color:rgba(255,255,255,.55)}
 .dcell.nb{background:var(--teal); color:#04382F; transform:translateY(-3px) scale(1.06); box-shadow:0 8px 0 #0B8A79}
-.dcell .lbl{position:absolute; bottom:-21px; left:50%; transform:translateX(-50%); font-family:var(--font-b); font-size:10px; background:#fff; padding:0 3px; border-radius:6px; z-index:2; font-weight:900; white-space:nowrap; opacity:0; transition:opacity .4s}
+.dcell .lbl{position:absolute; bottom:-25px; left:50%; transform:translateX(-50%); font-family:var(--font-b); font-size:10px; line-height:1.2; background:#fff; padding:1px 5px; border-radius:6px; z-index:2; font-weight:900; white-space:nowrap; opacity:0; transition:opacity .4s}
 .dcell.cur .lbl, .dcell.nb .lbl{opacity:1}
 .dcell.cur .lbl{color:var(--violet-d)}
 .dcell.nb .lbl{color:#0B8A79}
 .mult{font-family:var(--font-d); font-weight:800; font-size:calc(var(--cell)*.46); color:var(--pink); grid-column:1 / -1; justify-self:end; padding-right:8px; margin-top:-4px}
-.divider{grid-column:1 / -1; width:100%; height:5px; border-radius:3px; background:var(--ink); margin:24px 0 4px; transform-origin:right; animation:draw .8s ease both}
+.divider{grid-column:1 / -1; width:100%; height:5px; border-radius:3px; background:var(--ink); margin:28px 0 4px; transform-origin:right; animation:draw .8s ease both}
+.board.steady .divider{animation:none}
 @keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .acell{width:var(--cell); height:var(--cell); display:grid; place-items:center; font-family:var(--font-d); font-weight:800; font-size:calc(var(--cell)*.6);
   border-radius:16px; background:#FFF7DA; color:#C98D00; border:3px dashed #F1D98A; position:relative}
